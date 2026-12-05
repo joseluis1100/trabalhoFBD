@@ -7,6 +7,7 @@ from mercado.repositorios.funcionario import FuncionarioRepositorio
 from mercado.repositorios.lote import LoteRepositorio
 from mercado.repositorios.movimentacao import MovimentacaoRepositorio
 from mercado.repositorios.produto import ProdutoRepositorio
+from mercado.repositorios.relatorio import RelatorioRepositorio
 
 __all__ = [
     "CategoriaRepositorio",
@@ -15,4 +16,5 @@ __all__ = [
     "LoteRepositorio",
     "MovimentacaoRepositorio",
     "ProdutoRepositorio",
+    "RelatorioRepositorio",
 ]
