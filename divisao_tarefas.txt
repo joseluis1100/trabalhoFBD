@@ -1,0 +1,3 @@
+Francisco Renan Moreira da Silva - Configuração do Docker (Dockerfile, compose.yaml, .dockerignore), .env.example e documentação inicial do README
+José Luis Souza Arruda Rodrigues - Arquitetura em camadas (uv, repositórios, serviços transacionais, relatórios, CLI, API FastAPI, frontend web), testes automatizados e ajustes de integração
+Nayra Kethillyn da Costa Dantas - Adaptação do esquema SQL para o TP3 (enum escala_trabalho, ON DELETE RESTRICT e remoção de DISTINCT), validação em DTOs, remoção transacional de telefones e testes de integridade
