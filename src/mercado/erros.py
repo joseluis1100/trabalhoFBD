@@ -38,7 +38,6 @@ MENSAGENS = {
     "ck_func_cpf": "CPF deve ter 11 dígitos",
     "ck_func_nome": "Nome do funcionário não pode ficar vazio",
     "ck_func_cargo": "Cargo não pode ficar vazio",
-    "ck_func_escala": "Escala não pode ficar vazia",
     "ck_func_gerente": "Funcionário não pode gerenciar a si mesmo",
     "fk_func_gerente": "Gerente informado não existe",
     "pk_tel_funcionario": "Telefone já cadastrado para este funcionário",

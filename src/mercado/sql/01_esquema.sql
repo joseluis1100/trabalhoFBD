@@ -1,10 +1,22 @@
 -- Esquema MERCADO (adaptado do Trabalho Prático 2)
--- Chaves primárias substitutas (id IDENTITY) nas entidades principais; chaves
--- naturais mantidas como UNIQUE NOT NULL. Todas as restrições possuem nome
--- explícito para tradução de erros em mensagens do domínio pela aplicação.
+-- Chaves primárias substitutas (GENERATED ALWAYS AS IDENTITY) nas entidades
+-- principais; chaves naturais mantidas como UNIQUE NOT NULL. Todas as restrições
+-- possuem nome explícito para tradução de erros em mensagens do domínio.
+--
+-- Exclusão: nenhuma chave estrangeira usa ON DELETE CASCADE. Remoções em cadeia
+-- acontecem só quando a aplicação as pede explicitamente, dentro de uma
+-- transação (por exemplo, os telefones de um fornecedor removido). Os demais
+-- casos são recusados pelo banco (RESTRICT), para evitar perda acidental.
 --
 -- `mercado banco criar` executa este script e o 02_visoes.sql numa única
 -- transação: o DDL do PostgreSQL é transacional, então uma falha desfaz tudo.
+
+-- domínio fixo das escalas de trabalho (tipo enumerado)
+CREATE TYPE escala_trabalho AS ENUM (
+  '5x2 (Seg a Sex)',
+  '6x1 (com Sábados)',
+  'Plantão Final de Semana (Sábado/Domingo)'
+);
 
 CREATE TABLE categoria (
   id   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -28,7 +40,7 @@ CREATE TABLE telefone_fornecedor (
   CONSTRAINT pk_tel_fornecedor PRIMARY KEY (fornecedor_id, numero),
   CONSTRAINT ck_tel_fornecedor_numero CHECK (numero ~ '^[0-9]{8,15}$'),
   CONSTRAINT fk_tel_fornecedor FOREIGN KEY (fornecedor_id)
-    REFERENCES fornecedor (id) ON DELETE CASCADE
+    REFERENCES fornecedor (id) ON DELETE RESTRICT
 );
 
 CREATE TABLE funcionario (
@@ -36,13 +48,12 @@ CREATE TABLE funcionario (
   cpf        CHAR(11) NOT NULL,
   nome       VARCHAR(255) NOT NULL,
   cargo      VARCHAR(120) NOT NULL,
-  escala     VARCHAR(120) NOT NULL,
+  escala     escala_trabalho NOT NULL,
   gerente_id BIGINT,
   CONSTRAINT uq_func_cpf UNIQUE (cpf),
   CONSTRAINT ck_func_cpf CHECK (cpf ~ '^[0-9]{11}$'),
   CONSTRAINT ck_func_nome CHECK (length(trim(nome)) > 0),
   CONSTRAINT ck_func_cargo CHECK (length(trim(cargo)) > 0),
-  CONSTRAINT ck_func_escala CHECK (length(trim(escala)) > 0),
   CONSTRAINT ck_func_gerente CHECK (gerente_id <> id),
   CONSTRAINT fk_func_gerente FOREIGN KEY (gerente_id)
     REFERENCES funcionario (id) ON DELETE SET NULL
@@ -54,7 +65,7 @@ CREATE TABLE telefone_funcionario (
   CONSTRAINT pk_tel_funcionario PRIMARY KEY (funcionario_id, numero),
   CONSTRAINT ck_tel_funcionario_numero CHECK (numero ~ '^[0-9]{8,15}$'),
   CONSTRAINT fk_tel_funcionario FOREIGN KEY (funcionario_id)
-    REFERENCES funcionario (id) ON DELETE CASCADE
+    REFERENCES funcionario (id) ON DELETE RESTRICT
 );
 
 CREATE TABLE produto (
@@ -81,7 +92,7 @@ CREATE TABLE lote (
   CONSTRAINT ck_lote_num CHECK (num_lote > 0),
   CONSTRAINT ck_lote_qtd CHECK (qtd >= 0),
   CONSTRAINT fk_lote_produto FOREIGN KEY (produto_id)
-    REFERENCES produto (id) ON DELETE CASCADE
+    REFERENCES produto (id) ON DELETE RESTRICT
 );
 
 -- superclasse de movimentações de estoque
@@ -107,7 +118,7 @@ CREATE TABLE entrada (
   CONSTRAINT ck_entrada_nf CHECK (nota_fiscal > 0),
   CONSTRAINT uq_entrada_nf UNIQUE (fornecedor_id, nota_fiscal),
   CONSTRAINT fk_entrada_mov FOREIGN KEY (movimentacao_id)
-    REFERENCES movimentacao (id) ON DELETE CASCADE,
+    REFERENCES movimentacao (id) ON DELETE RESTRICT,
   CONSTRAINT fk_entrada_fornecedor FOREIGN KEY (fornecedor_id)
     REFERENCES fornecedor (id) ON DELETE RESTRICT
 );
@@ -118,7 +129,7 @@ CREATE TABLE saida (
   motivo_baixa    VARCHAR(255) NOT NULL,
   CONSTRAINT ck_saida_motivo CHECK (length(trim(motivo_baixa)) > 0),
   CONSTRAINT fk_saida_mov FOREIGN KEY (movimentacao_id)
-    REFERENCES movimentacao (id) ON DELETE CASCADE
+    REFERENCES movimentacao (id) ON DELETE RESTRICT
 );
 
 -- índices para FKs, filtros e ordenações usados pela aplicação

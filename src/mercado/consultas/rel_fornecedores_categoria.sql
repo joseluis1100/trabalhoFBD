@@ -1,5 +1,7 @@
--- Consulta 4 do TP2: fornecedores homologados de uma categoria
-SELECT DISTINCT f.id,
+-- Consulta 4 do TP2: fornecedores homologados de uma categoria.
+-- Sem DISTINCT: a chave primária de telefone_fornecedor é (fornecedor_id, numero),
+-- então cada par fornecedor/telefone já aparece uma única vez.
+SELECT f.id,
        f.cnpj,
        f.razao_social,
        tf.numero AS telefone

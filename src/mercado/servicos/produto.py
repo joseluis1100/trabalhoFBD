@@ -60,6 +60,7 @@ class ProdutoServico:
                 if not ProdutoRepositorio(conn).remover(id):
                     raise NaoEncontrado("produto", id)
         except ReferenciaInvalida as e:
+            # a FK de lote é RESTRICT: produto com lotes não é removido em cascata
             raise ReferenciaInvalida(
-                f"Produto {id} ainda possui movimentações registradas"
+                f"Produto {id} ainda possui lotes cadastrados"
             ) from e.__cause__

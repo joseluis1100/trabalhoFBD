@@ -57,7 +57,8 @@ class FuncionarioRepositorio:
             conds.append(sql.SQL("cargo ILIKE %(cargo)s"))
             p["cargo"] = "%" + escapar_like(cargo) + "%"
         if escala:
-            conds.append(sql.SQL("escala ILIKE %(escala)s"))
+            # a coluna é do tipo ENUM: o filtro textual passa pelo cast para text
+            conds.append(sql.SQL("escala::text ILIKE %(escala)s"))
             p["escala"] = "%" + escapar_like(escala) + "%"
         if gerente_id is not None:
             conds.append(sql.SQL("gerente_id = %(ger)s"))
@@ -94,3 +95,6 @@ class FuncionarioRepositorio:
             sql_de("func_tel_remover"), {"funcionario_id": funcionario_id, "numero": numero}
         )
         return cur.fetchone() is not None
+
+    def remover_todos_telefones(self, funcionario_id: int) -> None:
+        self.conn.execute(sql_de("func_tel_remover_todos"), {"funcionario_id": funcionario_id})

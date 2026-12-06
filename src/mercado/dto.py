@@ -10,7 +10,7 @@ por id ou CNPJ (FornecedorRef).
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -29,6 +29,12 @@ Nome100 = Annotated[str, Field(min_length=1, max_length=100)]
 Nome120 = Annotated[str, Field(min_length=1, max_length=120)]
 Nome255 = Annotated[str, Field(min_length=1, max_length=255)]
 Preco = Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=2)]
+# domínio fixo, espelhado no tipo ENUM escala_trabalho do banco (01_esquema.sql)
+EscalaTrabalho = Literal[
+    "5x2 (Seg a Sex)",
+    "6x1 (com Sábados)",
+    "Plantão Final de Semana (Sábado/Domingo)",
+]
 
 
 # ------------------------------------------------------------------ referências
@@ -124,7 +130,7 @@ class FuncionarioNovo(BaseModel):
     cpf: str
     nome: Nome255
     cargo: Nome120
-    escala: Nome120
+    escala: EscalaTrabalho
     gerente: FuncionarioRef | None = None
     telefones: list[str] = Field(default_factory=list)
 
@@ -148,7 +154,7 @@ class FuncionarioAlteracao(BaseModel):
     model_config = ENTRADA
     nome: Nome255 | None = None
     cargo: Nome120 | None = None
-    escala: Nome120 | None = None
+    escala: EscalaTrabalho | None = None
     gerente: FuncionarioRef | None = None
 
 

@@ -107,6 +107,17 @@ def test_crud_produto_e_atualizacao_parcial(servicos):
         servicos.produtos.obter(prod.id)
 
 
+def test_remocao_recusada_nao_apaga_telefones(servicos):
+    # fornecedor 1 tem telefones e entradas: a exclusão falha e a transação
+    # inteira é desfeita, inclusive a remoção explícita dos telefones
+    antes = servicos.fornecedores.listar_telefones(FornecedorRef(id=1))
+    assert antes
+    with pytest.raises(ReferenciaInvalida):
+        servicos.fornecedores.remover(FornecedorRef(id=1))
+    assert servicos.fornecedores.listar_telefones(FornecedorRef(id=1)) == antes
+    assert servicos.fornecedores.obter(FornecedorRef(id=1)).id == 1
+
+
 # ------------------------------------------------------------------ tradução de erros
 def test_traducao_erros_integridade(servicos):
     with pytest.raises(Duplicidade, match="Já existe categoria com este nome"):
@@ -123,7 +134,7 @@ def test_traducao_erros_integridade(servicos):
         servicos.fornecedores.remover(FornecedorRef(id=1))
     with pytest.raises(ReferenciaInvalida, match="movimentações registradas"):
         servicos.funcionarios.remover(FuncionarioRef(id=3))
-    with pytest.raises(ReferenciaInvalida, match="movimentações registradas"):
+    with pytest.raises(ReferenciaInvalida, match="lotes cadastrados"):
         servicos.produtos.remover(1)
     with pytest.raises(DadosInvalidos, match="gerenciar a si mesmo"):
         servicos.funcionarios.atualizar(

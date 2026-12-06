@@ -86,12 +86,22 @@ def test_funcionario_e_fornecedor_validam_documentos():
         cpf="529.982.247-25",
         nome=" Lucas Silva ",
         cargo="Caixa",
-        escala="5x2",
+        escala="5x2 (Seg a Sex)",
         telefones=["(85) 98888-7777"],
     )
     forn = FornecedorNovo(cnpj="11.222.333/0001-81", razao_social=" Atacado Central ")
     assert (f.cpf, f.nome, f.telefones) == ("52998224725", "Lucas Silva", ["85988887777"])
     assert (forn.cnpj, forn.razao_social) == ("11222333000181", "Atacado Central")
+
+
+def test_escala_aceita_somente_o_dominio_fixo():
+    with pytest.raises(ValidationError) as exc:
+        FuncionarioNovo(
+            cpf="529.982.247-25", nome="Lucas", cargo="Caixa", escala="5x2"
+        )
+    texto = mensagens(exc.value.errors())
+    assert texto[0].startswith("escala: valores aceitos:")
+    assert "'6x1 (com Sábados)'" in texto[0] and " ou " in texto[0]
 
 
 def test_produto_converte_preco_decimal():

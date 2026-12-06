@@ -55,9 +55,15 @@ class FornecedorServico:
             return FornecedorRepositorio(conn).atualizar(forn_id, mudancas["razao_social"])
 
     def remover(self, ref: FornecedorRef) -> None:
+        # os telefones são removidos aqui, explicitamente, na mesma transação;
+        # o banco não faz essa cascata sozinho (FK RESTRICT). Se o fornecedor
+        # tiver entradas, o DELETE falha e a transação inteira é desfeita.
         try:
             with transacao(self.pool) as conn:
-                FornecedorRepositorio(conn).remover(id_fornecedor(conn, ref))
+                forn_id = id_fornecedor(conn, ref)
+                repo = FornecedorRepositorio(conn)
+                repo.remover_todos_telefones(forn_id)
+                repo.remover(forn_id)
         except ReferenciaInvalida as e:
             raise ReferenciaInvalida(
                 f"Fornecedor ({ref.descricao()}) ainda possui entradas registradas"
