@@ -39,9 +39,7 @@ class RelatorioRepositorio:
                 {"tipo_operacao": tipo, "produto_id": produto_id},
             ).fetchall()
 
-    def validade(
-        self, dias: int = 45, incluir_vencidos: bool = False
-    ) -> list[LoteValidade]:
+    def validade(self, dias: int = 45, incluir_vencidos: bool = False) -> list[LoteValidade]:
         with self.conn.cursor(row_factory=class_row(LoteValidade)) as cur:
             return cur.execute(
                 sql_de("rel_validade"),
@@ -50,9 +48,7 @@ class RelatorioRepositorio:
 
     def rastreabilidade(self, produto_id: int) -> list[RastreabilidadeProduto]:
         with self.conn.cursor(row_factory=class_row(RastreabilidadeProduto)) as cur:
-            return cur.execute(
-                sql_de("rel_rastreabilidade"), {"produto_id": produto_id}
-            ).fetchall()
+            return cur.execute(sql_de("rel_rastreabilidade"), {"produto_id": produto_id}).fetchall()
 
     def estoque_baixo(self, categoria_id: int | None = None) -> list[EstoqueBaixo]:
         with self.conn.cursor(row_factory=class_row(EstoqueBaixo)) as cur:
@@ -74,9 +70,7 @@ class RelatorioRepositorio:
 
     def acima_media(self, min_estoque: int = 1) -> list[ProdutoAcimaMedia]:
         with self.conn.cursor(row_factory=class_row(ProdutoAcimaMedia)) as cur:
-            return cur.execute(
-                sql_de("rel_acima_media"), {"min_estoque": min_estoque}
-            ).fetchall()
+            return cur.execute(sql_de("rel_acima_media"), {"min_estoque": min_estoque}).fetchall()
 
     def perdas(self) -> list[PerdaOperacional]:
         with self.conn.cursor(row_factory=class_row(PerdaOperacional)) as cur:

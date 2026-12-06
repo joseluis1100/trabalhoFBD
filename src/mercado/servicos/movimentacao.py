@@ -70,9 +70,7 @@ class MovimentacaoServico:
             lote = lotes.bloquear(nova.produto_id, nova.num_lote)
             if lote is None:
                 if nova.data_validade is None:
-                    raise DadosInvalidos(
-                        "Informe a data de validade para cadastrar um lote novo"
-                    )
+                    raise DadosInvalidos("Informe a data de validade para cadastrar um lote novo")
                 if nova.data_validade < date.today():
                     raise RegraViolada("Não é permitido dar entrada em lote já vencido")
                 lote = lotes.inserir(nova.produto_id, nova.num_lote, nova.data_validade, nova.qtd)

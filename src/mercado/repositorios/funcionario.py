@@ -71,9 +71,7 @@ class FuncionarioRepositorio:
             return cur.execute(q, p).fetchall()
 
     def atualizar(self, id: int, mudancas: dict) -> Funcionario | None:
-        return atualizar_campos(
-            self.conn, "funcionario", id, mudancas, EDITAVEIS, COLUNAS, self.rf
-        )
+        return atualizar_campos(self.conn, "funcionario", id, mudancas, EDITAVEIS, COLUNAS, self.rf)
 
     def remover(self, id: int) -> bool:
         cur = self.conn.execute(sql_de("func_remover"), {"id": id})

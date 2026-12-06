@@ -33,9 +33,7 @@ class RelatorioServico:
         with transacao(self.pool) as conn:
             return RelatorioRepositorio(conn).auditoria(tipo, produto_id)
 
-    def validade(
-        self, dias: int = 45, incluir_vencidos: bool = False
-    ) -> list[LoteValidade]:
+    def validade(self, dias: int = 45, incluir_vencidos: bool = False) -> list[LoteValidade]:
         if dias < 0:
             raise DadosInvalidos("O número de dias não pode ser negativo")
         with transacao(self.pool) as conn:

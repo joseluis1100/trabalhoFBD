@@ -67,9 +67,15 @@ class FuncionarioServico:
             return FuncionarioRepositorio(conn).atualizar(fid, mudancas)
 
     def remover(self, ref: FuncionarioRef) -> None:
+        # os telefones são removidos explicitamente na mesma transação;
+        # o banco não faz cascata (FK RESTRICT). Se o funcionário tiver
+        # movimentações, o DELETE falha e a transação inteira é desfeita.
         try:
             with transacao(self.pool) as conn:
-                FuncionarioRepositorio(conn).remover(id_funcionario(conn, ref))
+                fid = id_funcionario(conn, ref)
+                repo = FuncionarioRepositorio(conn)
+                repo.remover_todos_telefones(fid)
+                repo.remover(fid)
         except ReferenciaInvalida as e:
             raise ReferenciaInvalida(
                 f"Funcionário ({ref.descricao()}) ainda possui movimentações registradas"

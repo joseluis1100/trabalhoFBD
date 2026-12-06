@@ -55,10 +55,13 @@ def test_crud_produto_via_api(cliente):
     assert criado["id"] == 12
     assert cliente.get("/produtos/12").json() == criado
     assert cliente.patch("/produtos/12", json={"preco": "22.00"}).json()["preco"] == "22.00"
-    assert cliente.post(
-        "/produtos",
-        json={"nome": "Café 500g", "categoria_id": 1, "estoque_minimo": 10, "preco": "19.90"},
-    ).status_code == 409
+    assert (
+        cliente.post(
+            "/produtos",
+            json={"nome": "Café 500g", "categoria_id": 1, "estoque_minimo": 10, "preco": "19.90"},
+        ).status_code
+        == 409
+    )
     assert cliente.delete("/produtos/12").status_code == 204
     assert cliente.get("/produtos/12").status_code == 404
 

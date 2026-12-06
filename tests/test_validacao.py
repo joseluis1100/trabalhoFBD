@@ -96,9 +96,7 @@ def test_funcionario_e_fornecedor_validam_documentos():
 
 def test_escala_aceita_somente_o_dominio_fixo():
     with pytest.raises(ValidationError) as exc:
-        FuncionarioNovo(
-            cpf="529.982.247-25", nome="Lucas", cargo="Caixa", escala="5x2"
-        )
+        FuncionarioNovo(cpf="529.982.247-25", nome="Lucas", cargo="Caixa", escala="5x2")
     texto = mensagens(exc.value.errors())
     assert texto[0].startswith("escala: valores aceitos:")
     assert "'6x1 (com Sábados)'" in texto[0] and " ou " in texto[0]

@@ -25,9 +25,7 @@ class MovimentacaoRepositorio:
             },
         ).fetchone()
 
-    def inserir_entrada(
-        self, movimentacao_id: int, fornecedor_id: int, nota_fiscal: int
-    ) -> None:
+    def inserir_entrada(self, movimentacao_id: int, fornecedor_id: int, nota_fiscal: int) -> None:
         self.conn.execute(
             sql_de("mov_inserir_entrada"),
             {

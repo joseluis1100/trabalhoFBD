@@ -59,9 +59,7 @@ class ProdutoRepositorio:
             return cur.execute(q, p).fetchall()
 
     def atualizar(self, id: int, mudancas: dict) -> Produto | None:
-        return atualizar_campos(
-            self.conn, "produto", id, mudancas, EDITAVEIS, COLUNAS, self.rf
-        )
+        return atualizar_campos(self.conn, "produto", id, mudancas, EDITAVEIS, COLUNAS, self.rf)
 
     def remover(self, id: int) -> bool:
         cur = self.conn.execute(sql_de("prod_remover"), {"id": id})

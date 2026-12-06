@@ -177,9 +177,7 @@ def listar_fornecedores(
     limite: Annotated[int, Query(ge=1, le=100)] = 20,
     pagina: Annotated[int, Query(ge=1)] = 1,
 ) -> list[Fornecedor]:
-    return s.fornecedores.listar(
-        razao_social=razao_social, cnpj=cnpj, limite=limite, pagina=pagina
-    )
+    return s.fornecedores.listar(razao_social=razao_social, cnpj=cnpj, limite=limite, pagina=pagina)
 
 
 @app.get("/fornecedores/{id}")
@@ -198,9 +196,7 @@ def atualizar_fornecedor(id: int, alteracao: FornecedorAlteracao, s: S) -> Forne
 
 
 @app.patch("/fornecedores/cnpj/{cnpj}")
-def atualizar_fornecedor_por_cnpj(
-    cnpj: str, alteracao: FornecedorAlteracao, s: S
-) -> Fornecedor:
+def atualizar_fornecedor_por_cnpj(cnpj: str, alteracao: FornecedorAlteracao, s: S) -> Fornecedor:
     return s.fornecedores.atualizar(forn_por_cnpj(cnpj), alteracao)
 
 
@@ -271,9 +267,7 @@ def atualizar_funcionario(id: int, alteracao: FuncionarioAlteracao, s: S) -> Fun
 
 
 @app.patch("/funcionarios/cpf/{cpf}")
-def atualizar_funcionario_por_cpf(
-    cpf: str, alteracao: FuncionarioAlteracao, s: S
-) -> Funcionario:
+def atualizar_funcionario_por_cpf(cpf: str, alteracao: FuncionarioAlteracao, s: S) -> Funcionario:
     return s.funcionarios.atualizar(func_por_cpf(cpf), alteracao)
 
 

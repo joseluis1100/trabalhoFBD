@@ -79,3 +79,6 @@ class FornecedorRepositorio:
             sql_de("forn_tel_remover"), {"fornecedor_id": fornecedor_id, "numero": numero}
         )
         return cur.fetchone() is not None
+
+    def remover_todos_telefones(self, fornecedor_id: int) -> None:
+        self.conn.execute(sql_de("forn_tel_remover_todos"), {"fornecedor_id": fornecedor_id})
