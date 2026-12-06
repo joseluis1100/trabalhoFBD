@@ -129,6 +129,92 @@ uv run mercado relatorio fornecedores-categoria --categoria Alimentos
 
 A CLI usa códigos de saída: `0` sucesso, `1` erro de domínio ou validação, `2` uso incorreto e `3` banco indisponível.
 
+### Guia completo de comandos da CLI
+
+Todos os comandos abaixo seguem o formato `uv run mercado [--json] <recurso> <ação> [opções]`. No Docker Compose, execute com `docker compose exec api uv run mercado ...`.
+
+#### Banco (`banco`)
+
+| Comando | Descrição |
+|---|---|
+| `mercado banco criar [--recriar]` | Cria o banco (se necessário), tabelas, enum, índices e visões; `--recriar` apaga e recria tudo. |
+| `mercado banco povoar [--limpar]` | Carrega os dados iniciais de exemplo; `--limpar` trunca e reinicia os ids antes da carga. |
+
+#### Categorias (`categoria`)
+
+| Comando | Descrição |
+|---|---|
+| `mercado categoria criar --nome NOME` | Cadastra nova categoria e retorna o `id` gerado. |
+| `mercado categoria obter ID` | Consulta uma categoria pelo `id`. |
+| `mercado categoria listar [--nome TERMO] [--limite N] [--pagina P]` | Lista categorias com filtro parcial por nome e paginação. |
+| `mercado categoria atualizar ID --nome NOME` | Atualiza o nome da categoria. |
+| `mercado categoria remover ID` | Remove a categoria (bloqueado se houver produtos vinculados). |
+
+#### Fornecedores (`fornecedor`)
+
+| Comando | Descrição |
+|---|---|
+| `mercado fornecedor criar --cnpj CNPJ --razao-social NOME [--telefone NUM ...]` | Cadastra fornecedor (valida dígitos do CNPJ) e telefones opcionais. |
+| `mercado fornecedor obter (--id ID \| --cnpj CNPJ)` | Consulta fornecedor por `id` ou `cnpj`. |
+| `mercado fornecedor listar [--razao-social TERMO] [--cnpj CNPJ] [--limite N] [--pagina P]` | Lista fornecedores com filtros e paginação. |
+| `mercado fornecedor atualizar (--id ID \| --cnpj CNPJ) --razao-social NOME` | Atualiza a razão social do fornecedor. |
+| `mercado fornecedor remover (--id ID \| --cnpj CNPJ)` | Remove fornecedor (bloqueado se houver telefones ou entradas). |
+| `mercado fornecedor telefones (--id ID \| --cnpj CNPJ)` | Lista os telefones cadastrados do fornecedor. |
+| `mercado fornecedor add-telefone (--id ID \| --cnpj CNPJ) --numero NUM` | Adiciona um telefone ao fornecedor. |
+| `mercado fornecedor remover-telefone (--id ID \| --cnpj CNPJ) --numero NUM` | Remove um telefone do fornecedor. |
+
+#### Funcionários (`funcionario`)
+
+Valores aceitos para `--escala`: `"5x2 (Seg a Sex)"`, `"6x1 (com Sábados)"` e `"Plantão Final de Semana (Sábado/Domingo)"`.
+
+| Comando | Descrição |
+|---|---|
+| `mercado funcionario criar --cpf CPF --nome NOME --cargo CARGO --escala ESCALA [--gerente-id ID \| --gerente-cpf CPF] [--telefone NUM ...]` | Cadastra funcionário (valida dígitos do CPF), gerente opcional e telefones. |
+| `mercado funcionario obter (--id ID \| --cpf CPF)` | Consulta funcionário por `id` ou `cpf`. |
+| `mercado funcionario listar [--nome TERMO] [--cargo TERMO] [--escala TERMO] [--gerente-id ID] [--limite N] [--pagina P]` | Lista funcionários com filtros opcionais e paginação. |
+| `mercado funcionario atualizar (--id ID \| --cpf CPF) [--nome NOME] [--cargo CARGO] [--escala ESCALA] [--gerente-id ID \| --gerente-cpf CPF \| --sem-gerente]` | Atualiza apenas os campos informados; `--sem-gerente` remove o gerente. |
+| `mercado funcionario remover (--id ID \| --cpf CPF)` | Remove funcionário (bloqueado se houver telefones ou movimentações). |
+| `mercado funcionario telefones (--id ID \| --cpf CPF)` | Lista os telefones cadastrados do funcionário. |
+| `mercado funcionario add-telefone (--id ID \| --cpf CPF) --numero NUM` | Adiciona um telefone ao funcionário. |
+| `mercado funcionario remover-telefone (--id ID \| --cpf CPF) --numero NUM` | Remove um telefone do funcionário. |
+
+#### Produtos (`produto`) e Lotes (`lote`)
+
+| Comando | Descrição |
+|---|---|
+| `mercado produto criar --nome NOME --categoria ID --preco PRECO [--estoque-minimo N]` | Cadastra produto (aceita vírgula ou ponto no preço). |
+| `mercado produto obter ID` | Consulta produto pelo `id`. |
+| `mercado produto listar [--categoria ID] [--nome TERMO] [--preco-max VALOR] [--abaixo-minimo] [--limite N] [--pagina P]` | Lista produtos com filtros e paginação. |
+| `mercado produto atualizar ID [--nome NOME] [--categoria ID] [--preco VALOR] [--estoque-minimo N]` | Atualiza apenas os campos informados do produto. |
+| `mercado produto remover ID` | Remove produto (bloqueado se houver lotes ou movimentações). |
+| `mercado lote obter --produto ID --lote NUM` | Consulta um lote pela chave composta `(produto_id, num_lote)`. |
+| `mercado lote listar [--produto ID] [--com-estoque] [--vencendo-em DIAS] [--limite N] [--pagina P]` | Lista lotes com filtros de saldo, validade e paginação. |
+
+#### Movimentações transacionais (`movimentacao`)
+
+| Comando | Descrição |
+|---|---|
+| `mercado movimentacao entrada (--funcionario-id ID \| --funcionario-cpf CPF) (--fornecedor-id ID \| --fornecedor-cnpj CNPJ) --produto ID --lote NUM --nf NF --qtd N [--validade AAAA-MM-DD]` | Cria ou reabastece lote, registra movimentação e entrada na mesma transação (`--validade` obrigatória para lote novo). |
+| `mercado movimentacao saida (--funcionario-id ID \| --funcionario-cpf CPF) --produto ID --lote NUM --qtd N --motivo TEXTO` | Trava o lote (`FOR UPDATE`), valida validade/saldo, atualiza lote e grava saída. |
+| `mercado movimentacao venda (--funcionario-id ID \| --funcionario-cpf CPF) --item PRODUTO:LOTE:QTD [--item ...] [--motivo TEXTO]` | Registra venda multi-item em transação única (tudo ou nada). |
+| `mercado movimentacao obter ID` | Consulta detalhes de auditoria de uma movimentação. |
+| `mercado movimentacao listar [--tipo ENTRADA\|SAÍDA] [--produto ID] [--funcionario ID] [--limite N] [--pagina P]` | Lista movimentações com filtros e paginação. |
+
+#### Relatórios (`relatorio`)
+
+| Comando | Descrição |
+|---|---|
+| `mercado relatorio painel-estoque [--categoria ID]` | Visão `vw_painel_geral_estoque` com saldos, valor em estoque e alertas. |
+| `mercado relatorio auditoria [--tipo ENTRADA\|SAÍDA] [--produto ID]` | Visão `vw_auditoria_movimentacoes` com origem/destino e operador. |
+| `mercado relatorio validade [--dias N] [--incluir-vencidos]` | Lotes próximos do vencimento (padrão: `45` dias). |
+| `mercado relatorio rastreabilidade --produto ID` | Histórico cronológico de entradas e saídas do produto. |
+| `mercado relatorio estoque-baixo [--categoria ID]` | Produtos abaixo do estoque mínimo (`LEFT JOIN` + `GROUP BY` + `HAVING`). |
+| `mercado relatorio fornecedores-categoria --categoria NOME` | Fornecedores homologados que já entregaram itens da categoria. |
+| `mercado relatorio fornecedores [--min-entregas N]` | Desempenho e volume por fornecedor (`LEFT JOIN` + `GROUP BY` + `HAVING`, padrão: `0`). |
+| `mercado relatorio acima-media [--min-estoque N]` | Produtos com preço acima da média do mercado e estoque disponível. |
+| `mercado relatorio perdas` | Auditoria de baixas por vencimento, perda ou avaria por operador. |
+| `mercado relatorio escalas [--termo TEXTO]` | Funcionários filtrados pela escala com supervisor direto e telefone (padrão: `Sábado`). |
+
 ### Exemplos de saída
 
 ```text
@@ -215,6 +301,18 @@ curl 'http://localhost:8000/relatorios/fornecedores-categoria?categoria=Alimento
 ```
 
 Os erros da API usam JSON no formato `{"erros":[...]}`. Os principais status são `422` para validação/regras, `404` para não encontrado, `409` para duplicidade/referência inválida e `503` para esquema ausente.
+
+### Guia de endpoints da API
+
+| Recurso | Rotas disponíveis |
+|---|---|
+| **Categorias** | `POST /categorias`, `GET /categorias`, `GET /categorias/{id}`, `PATCH /categorias/{id}`, `DELETE /categorias/{id}` |
+| **Fornecedores** | `POST /fornecedores`, `GET /fornecedores`, `GET/PATCH/DELETE /fornecedores/{id}`, `GET/PATCH/DELETE /fornecedores/cnpj/{cnpj}`, `GET/POST /fornecedores/{id}/telefones`, `DELETE /fornecedores/{id}/telefones/{numero}` |
+| **Funcionários** | `POST /funcionarios`, `GET /funcionarios`, `GET/PATCH/DELETE /funcionarios/{id}`, `GET/PATCH/DELETE /funcionarios/cpf/{cpf}`, `GET/POST /funcionarios/{id}/telefones`, `DELETE /funcionarios/{id}/telefones/{numero}` |
+| **Produtos** | `POST /produtos`, `GET /produtos`, `GET /produtos/{id}`, `PATCH /produtos/{id}`, `DELETE /produtos/{id}` |
+| **Lotes** | `GET /lotes`, `GET /lotes/{produto_id}/{num_lote}` |
+| **Movimentações** | `POST /movimentacoes/entradas`, `POST /movimentacoes/saidas`, `POST /movimentacoes/vendas`, `GET /movimentacoes`, `GET /movimentacoes/{id}` |
+| **Relatórios** | `GET /relatorios/painel-estoque`, `GET /relatorios/auditoria`, `GET /relatorios/validade`, `GET /relatorios/rastreabilidade/{produto_id}`, `GET /relatorios/estoque-baixo`, `GET /relatorios/fornecedores-categoria`, `GET /relatorios/fornecedores`, `GET /relatorios/acima-media`, `GET /relatorios/perdas`, `GET /relatorios/escalas` |
 
 ## Docker
 
