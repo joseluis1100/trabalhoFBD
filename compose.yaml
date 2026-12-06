@@ -2,15 +2,15 @@ services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: mercado
-      POSTGRES_USER: mercado_app
+      POSTGRES_DB: ${PGDATABASE:-mercado}
+      POSTGRES_USER: ${PGUSER:-mercado_app}
       POSTGRES_PASSWORD: ${PGPASSWORD:-troque-esta-senha}
-    expose:
-      - "5432"
+    ports:
+      - "${PGPORT:-5432}:5432"
     volumes:
       - mercado_postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mercado_app -d mercado"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -20,11 +20,12 @@ services:
     environment:
       PGHOST: db
       PGPORT: 5432
-      PGDATABASE: mercado
-      PGUSER: mercado_app
+      PGDATABASE: ${PGDATABASE:-mercado}
+      PGUSER: ${PGUSER:-mercado_app}
       PGPASSWORD: ${PGPASSWORD:-troque-esta-senha}
       PGSSLMODE: disable
-      POOL_MAX: 10
+      POOL_MAX: ${POOL_MAX:-10}
+      PREPARE_THRESHOLD: ${PREPARE_THRESHOLD:-5}
     depends_on:
       db:
         condition: service_healthy

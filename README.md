@@ -129,6 +129,25 @@ uv run mercado relatorio fornecedores-categoria --categoria Alimentos
 
 A CLI usa códigos de saída: `0` sucesso, `1` erro de domínio ou validação, `2` uso incorreto e `3` banco indisponível.
 
+### Exemplos de saída
+
+```text
+$ uv run mercado banco criar
+Esquema e visões criados.
+
+$ uv run mercado banco povoar
+Dados de exemplo carregados (11 produtos).
+
+$ uv run mercado relatorio estoque-baixo
+produto_id  produto                   categoria        estoque_minimo  estoque_total_atual  deficit_reposicao
+----------  ------------------------  ---------------  --------------  -------------------  -----------------
+11          Detergente Líquido 500ml  Limpeza          20              0                    20               
+5           Shampoo Anticaspa 400ml   Higiene Pessoal  10              8                    2                
+
+$ uv run mercado movimentacao saida --funcionario-id 2 --produto 2 --lote 112 --qtd 1 --motivo "Venda ao consumidor"
+Erro: Lote 112 do produto 2 venceu em 2026-11-30; venda não permitida
+```
+
 ## Executar a API
 
 Modo de desenvolvimento:
@@ -305,9 +324,24 @@ Os relatórios disponíveis correspondem às consultas e visões adaptadas do TP
 - Auditoria geral de movimentações.
 - Validade próxima e lotes vencidos.
 - Rastreabilidade por produto.
-- Produtos com estoque abaixo do mínimo.
-- Fornecedores homologados por categoria.
-- Desempenho de fornecedores.
+- Produtos com estoque abaixo do mínimo (`LEFT JOIN`, `GROUP BY` e `HAVING`).
+- Fornecedores homologados por categoria (sem `DISTINCT` desnecessário, pois `(fornecedor_id, numero)` já é único).
+- Desempenho de fornecedores (`LEFT JOIN`, `GROUP BY` e `HAVING`).
 - Produtos com preço acima da média e estoque disponível.
 - Auditoria de perdas.
 - Escalas e telefones de funcionários.
+
+## Decisões de projeto
+
+- **SQL explícito sem ORM:** consultas isoladas em `src/mercado/consultas/*.sql` e executadas nos repositórios com Psycopg 3 e `class_row`.
+- **Chaves substitutas modernas (`IDENTITY`):** `categoria`, `fornecedor`, `funcionario`, `produto` e `movimentacao` substituíram `SEQUENCE`/`nextval` por `BIGINT GENERATED ALWAYS AS IDENTITY`, mantendo as chaves naturais (`nome`, `cnpj`, `cpf`) como `UNIQUE`.
+- **Tipo enumerado para `escala`:** o tipo PostgreSQL `escala_trabalho` restringe os valores aceitos pelo banco, espelhado no DTO `Escala` em Pydantic.
+- **Integridade sem cascata acidental (`ON DELETE RESTRICT`):** `telefone_fornecedor`, `telefone_funcionario`, `lote`, `entrada` e `saida` usam `ON DELETE RESTRICT` para impedir exclusões acidentais em cascata.
+- **Transações com trava (`FOR UPDATE`):** entradas, saídas e vendas multi-item bloqueiam os lotes envolvidos, validam validade e saldo e executam tudo ou nada em uma única transação.
+- **Documentos novos vs. referências:** cadastros novos conferem dígitos verificadores de CPF/CNPJ; referências conferem o formato (11 ou 14 dígitos) para compatibilidade com os dados de exemplo do TP2.
+
+## Pacote de entrega
+
+```bash
+git archive -o trabalho_pratico_3.zip HEAD
+```

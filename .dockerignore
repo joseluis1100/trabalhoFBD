@@ -3,7 +3,13 @@
 .env
 .env.*
 !.env.example
+tests
+dist
 __pycache__
 *.py[cod]
 .pytest_cache
 .ruff_cache
+fbd2026-cli-api-main
+trabalhos anteriores
+instruções.txt
+trabalho_pratico_3.zip
