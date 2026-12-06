@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MERCADO — Gestão de Estoque</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>MERCADO</h1>
+      <span>Gestão de Estoque e Movimentações</span>
+    </div>
+    <nav class="tabs" id="nav-tabs">
+      <button class="tab active" data-tab="relatorios">Painel &amp; Relatórios</button>
+      <button class="tab" data-tab="movimentacoes">Movimentações &amp; Lotes</button>
+      <button class="tab" data-tab="produtos">Produtos</button>
+      <button class="tab" data-tab="categorias">Categorias</button>
+      <button class="tab" data-tab="fornecedores">Fornecedores</button>
+      <button class="tab" data-tab="funcionarios">Funcionários</button>
+    </nav>
+    <a class="docs-link" href="/docs" target="_blank" rel="noopener">Swagger /docs</a>
+  </header>
+
+  <main class="container">
+    <div id="alerta" class="alerta oculto" role="alert"></div>
+
+    <!-- ABA RELATÓRIOS -->
+    <section id="tab-relatorios" class="painel ativo">
+      <div class="kpis" id="kpis-resumo"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Relatórios de Negócio (TP2)</h2>
+          <div class="inline-controls">
+            <label>Relatório:
+              <select id="rel-tipo">
+                <option value="painel-estoque">Painel Geral de Estoque (Visão)</option>
+                <option value="auditoria">Auditoria de Movimentações (Visão)</option>
+                <option value="estoque-baixo">Estoque Abaixo do Mínimo (LEFT JOIN + HAVING)</option>
+                <option value="validade">Lotes Próximos da Validade</option>
+                <option value="rastreabilidade">Rastreabilidade por Produto</option>
+                <option value="fornecedores-categoria">Fornecedores por Categoria</option>
+                <option value="fornecedores">Desempenho de Fornecedores (LEFT JOIN + HAVING)</option>
+                <option value="acima-media">Produtos Acima da Média</option>
+                <option value="perdas">Auditoria de Perdas Operacionais</option>
+                <option value="escalas">Escalas de Funcionários</option>
+              </select>
+            </label>
+            <span id="rel-params" class="inline-controls"></span>
+            <button id="btn-rodar-relatorio" class="btn-primary">Consultar</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="rel-resultado"></div>
+      </div>
+    </section>
+
+    <!-- ABA MOVIMENTAÇÕES E LOTES -->
+    <section id="tab-movimentacoes" class="painel">
+      <div class="grid-3">
+        <form id="form-entrada" class="card form-card">
+          <h3>Registrar Entrada</h3>
+          <label>Funcionário (ID ou CPF)<input name="func" required placeholder="ex.: 3 ou 33333333333"></label>
+          <label>Fornecedor (ID ou CNPJ)<input name="forn" required placeholder="ex.: 1 ou 11111111000111"></label>
+          <div class="row-2">
+            <label>Produto ID<input name="produto_id" type="number" min="1" required></label>
+            <label>Nº Lote<input name="num_lote" type="number" min="1" required></label>
+          </div>
+          <div class="row-2">
+            <label>Nota Fiscal<input name="nota_fiscal" type="number" min="1" required></label>
+            <label>Quantidade<input name="qtd" type="number" min="1" required></label>
+          </div>
+          <label>Validade (obrigatória p/ lote novo)<input name="data_validade" type="date"></label>
+          <button type="submit" class="btn-primary">Registrar Entrada</button>
+        </form>
+
+        <form id="form-saida" class="card form-card">
+          <h3>Registrar Saída / Baixa</h3>
+          <label>Funcionário (ID ou CPF)<input name="func" required placeholder="ex.: 2 ou 22222222222"></label>
+          <div class="row-2">
+            <label>Produto ID<input name="produto_id" type="number" min="1" required></label>
+            <label>Nº Lote<input name="num_lote" type="number" min="1" required></label>
+          </div>
+          <label>Quantidade<input name="qtd" type="number" min="1" required></label>
+          <label>Motivo da Baixa<input name="motivo_baixa" required placeholder="ex.: Venda ao consumidor ou Perda"></label>
+          <button type="submit" class="btn-primary">Registrar Saída</button>
+        </form>
+
+        <form id="form-venda" class="card form-card">
+          <h3>Venda Multi-Item (Transação)</h3>
+          <label>Funcionário (ID ou CPF)<input id="venda-func" required placeholder="ex.: 2 ou 22222222222"></label>
+          <label>Motivo<input id="venda-motivo" value="Venda ao consumidor" required></label>
+          <div class="row-3">
+            <label>Produto<input id="item-prod" type="number" min="1" placeholder="ID"></label>
+            <label>Lote<input id="item-lote" type="number" min="1" placeholder="Lote"></label>
+            <label>Qtd<input id="item-qtd" type="number" min="1" placeholder="Qtd"></label>
+          </div>
+          <button type="button" id="btn-add-item" class="btn-secondary">+ Adicionar Item</button>
+          <ul id="venda-itens" class="lista-itens"></ul>
+          <button type="submit" class="btn-primary">Finalizar Venda (Tudo ou Nada)</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Lotes em Estoque</h3>
+          <div class="inline-controls">
+            <input id="lote-filtro-prod" type="number" min="1" placeholder="Produto ID">
+            <input id="lote-filtro-dias" type="number" min="0" placeholder="Vencendo em (dias)">
+            <label class="check"><input id="lote-filtro-estoque" type="checkbox"> Com estoque</label>
+            <button id="btn-filtrar-lotes" class="btn-secondary">Filtrar</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="tabela-lotes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Histórico de Movimentações</h3>
+          <div class="inline-controls">
+            <select id="mov-filtro-tipo">
+              <option value="">Todos os tipos</option>
+              <option value="ENTRADA">ENTRADA</option>
+              <option value="SAÍDA">SAÍDA</option>
+            </select>
+            <input id="mov-filtro-prod" type="number" min="1" placeholder="Produto ID">
+            <button id="btn-filtrar-movs" class="btn-secondary">Filtrar</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="tabela-movs"></div>
+      </div>
+    </section>
+
+    <!-- ABA PRODUTOS -->
+    <section id="tab-produtos" class="painel">
+      <div class="grid-crud">
+        <form id="form-produto" class="card form-card">
+          <h3 id="prod-form-titulo">Novo Produto</h3>
+          <input type="hidden" name="id">
+          <label>Nome<input name="nome" required></label>
+          <label>Categoria ID<input name="categoria_id" type="number" min="1" required></label>
+          <div class="row-2">
+            <label>Preço (R$)<input name="preco" type="number" step="0.01" min="0.01" required></label>
+            <label>Estoque Mínimo<input name="estoque_minimo" type="number" min="0" value="0" required></label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Salvar</button>
+            <button type="button" id="btn-prod-cancelar" class="btn-secondary oculto">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Produtos Cadastrados</h3>
+            <div class="inline-controls">
+              <input id="prod-filtro-nome" placeholder="Buscar nome...">
+              <input id="prod-filtro-cat" type="number" min="1" placeholder="Cat. ID" style="width: 90px;">
+              <label class="check"><input id="prod-filtro-baixo" type="checkbox"> Abaixo mínimo</label>
+              <button id="btn-filtrar-prod" class="btn-secondary">Filtrar</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="tabela-produtos"></div>
+          <div class="paginacao" id="pag-produtos"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA CATEGORIAS -->
+    <section id="tab-categorias" class="painel">
+      <div class="grid-crud">
+        <form id="form-categoria" class="card form-card">
+          <h3 id="cat-form-titulo">Nova Categoria</h3>
+          <input type="hidden" name="id">
+          <label>Nome da Categoria<input name="nome" required></label>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Salvar</button>
+            <button type="button" id="btn-cat-cancelar" class="btn-secondary oculto">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Categorias</h3>
+            <div class="inline-controls">
+              <input id="cat-filtro-nome" placeholder="Filtrar nome...">
+              <button id="btn-filtrar-cat" class="btn-secondary">Filtrar</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="tabela-categorias"></div>
+          <div class="paginacao" id="pag-categorias"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA FORNECEDORES -->
+    <section id="tab-fornecedores" class="painel">
+      <div class="grid-crud">
+        <form id="form-fornecedor" class="card form-card">
+          <h3 id="forn-form-titulo">Novo Fornecedor</h3>
+          <input type="hidden" name="id">
+          <label id="forn-cnpj-wrap">CNPJ<input name="cnpj" required placeholder="14 dígitos ou XX.XXX.XXX/XXXX-XX"></label>
+          <label>Razão Social<input name="razao_social" required></label>
+          <label id="forn-tel-wrap">Telefones (separados por vírgula)<input name="telefones" placeholder="ex.: 8533334444, 85988887777"></label>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Salvar</button>
+            <button type="button" id="btn-forn-cancelar" class="btn-secondary oculto">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Fornecedores</h3>
+            <div class="inline-controls">
+              <input id="forn-filtro-razao" placeholder="Buscar razão social...">
+              <button id="btn-filtrar-forn" class="btn-secondary">Filtrar</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="tabela-fornecedores"></div>
+          <div class="paginacao" id="pag-fornecedores"></div>
+          <div id="forn-telefones-box" class="subcard oculto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA FUNCIONÁRIOS -->
+    <section id="tab-funcionarios" class="painel">
+      <div class="grid-crud">
+        <form id="form-funcionario" class="card form-card">
+          <h3 id="func-form-titulo">Novo Funcionário</h3>
+          <input type="hidden" name="id">
+          <label id="func-cpf-wrap">CPF<input name="cpf" required placeholder="11 dígitos ou XXX.XXX.XXX-XX"></label>
+          <label>Nome<input name="nome" required></label>
+          <label>Cargo<input name="cargo" required></label>
+          <label>Escala (Enum)
+            <select name="escala" required>
+              <option value="5x2 (Seg a Sex)">5x2 (Seg a Sex)</option>
+              <option value="6x1 (com Sábados)">6x1 (com Sábados)</option>
+              <option value="Plantão Final de Semana (Sábado/Domingo)">Plantão Final de Semana (Sábado/Domingo)</option>
+            </select>
+          </label>
+          <label>Gerente (ID ou CPF, opcional)<input name="gerente" placeholder="Deixe vazio para nenhum"></label>
+          <label class="check oculto" id="func-sem-gerente-wrap">
+            <input type="checkbox" name="sem_gerente"> Remover vínculo de gerência
+          </label>
+          <label id="func-tel-wrap">Telefones (separados por vírgula)<input name="telefones" placeholder="ex.: 85999991111"></label>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Salvar</button>
+            <button type="button" id="btn-func-cancelar" class="btn-secondary oculto">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Funcionários</h3>
+            <div class="inline-controls">
+              <input id="func-filtro-nome" placeholder="Nome...">
+              <input id="func-filtro-escala" placeholder="Escala...">
+              <button id="btn-filtrar-func" class="btn-secondary">Filtrar</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="tabela-funcionarios"></div>
+          <div class="paginacao" id="pag-funcionarios"></div>
+          <div id="func-telefones-box" class="subcard oculto"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

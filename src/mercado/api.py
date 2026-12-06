@@ -10,12 +10,14 @@ síncrono funciona sem mudança. Documentação interativa em /docs.
 
 from contextlib import asynccontextmanager
 from decimal import Decimal
+from pathlib import Path
 from typing import Annotated
 
 import psycopg
 from fastapi import Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from mercado.db import criar_pool
@@ -76,6 +78,14 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="MERCADO - Controle de Estoque", lifespan=lifespan)
+
+WEB_DIR = Path(__file__).resolve().parent / "web"
+app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    return FileResponse(WEB_DIR / "index.html")
 
 
 def servicos(request: Request) -> Servicos:

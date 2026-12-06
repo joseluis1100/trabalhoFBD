@@ -116,6 +116,13 @@ def test_relatorios_via_api(cliente):
     assert len(forn.json()) == 10
 
 
+def test_frontend_servido_na_raiz(cliente):
+    r_html = cliente.get("/")
+    r_js = cliente.get("/static/app.js")
+    assert r_html.status_code == 200 and "MERCADO" in r_html.text
+    assert r_js.status_code == 200 and "/relatorios/" in r_js.text
+
+
 def test_esquema_ausente_retorna_503(banco_descartavel, monkeypatch):
     monkeypatch.setenv("PGDATABASE", banco_descartavel())
     with TestClient(app) as c:

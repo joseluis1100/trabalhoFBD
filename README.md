@@ -248,8 +248,9 @@ Modo servido diretamente:
 uv run fastapi run src/mercado/api.py --host 0.0.0.0 --port 8000
 ```
 
-A documentação fica disponível em:
+A interface web e a documentação ficam disponíveis em:
 
+- Interface Web (painel, CRUDs, movimentações e relatórios): `http://localhost:8000/`
 - Swagger UI: `http://localhost:8000/docs`
 - OpenAPI JSON: `http://localhost:8000/openapi.json`
 
