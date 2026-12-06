@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: mercado
+      POSTGRES_USER: mercado_app
+      POSTGRES_PASSWORD: ${PGPASSWORD:-troque-esta-senha}
+    expose:
+      - "5432"
+    volumes:
+      - mercado_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mercado_app -d mercado"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: mercado
+      PGUSER: mercado_app
+      PGPASSWORD: ${PGPASSWORD:-troque-esta-senha}
+      PGSSLMODE: disable
+      POOL_MAX: 10
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  mercado_postgres:
