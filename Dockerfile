@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
+COPY test ./tests
 
 RUN uv sync --locked --no-dev
 
